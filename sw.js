@@ -1,6 +1,6 @@
-// Versão do cache: troque o número quando publicar uma mudança grande.
-const V = "gastos-v1";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+// Trocar a versão invalida o cache antigo do aplicativo sem apagar dados do usuário.
+const V = "gastos-auth-v2";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "auth-client.js", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,11 +14,13 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// Tenta a rede primeiro, para pegar atualizações; sem internet, usa a cópia guardada.
+// Não armazene respostas da API: /api/data é diferente para cada usuário.
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return; // fontes e outros sites seguem direto
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;
+
   e.respondWith(
     fetch(e.request)
       .then((r) => {
