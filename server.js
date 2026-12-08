@@ -318,7 +318,7 @@ app.get('/api/auth/me', async (req, res, next) => {
   }
 });
 
-app.post('/api/auth/logout', csrfGuard, (req, res, next) => {
+app.post('/api/auth/logout', requireAuth, csrfGuard, (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);
     res.clearCookie('gastos.sid', {
